@@ -1,0 +1,730 @@
+basePath: /api/v1
+definitions:
+  dto.APIResponse:
+    properties:
+      data: {}
+      error:
+        type: string
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  dto.CreateCarRequest:
+    properties:
+      brand:
+        maxLength: 50
+        minLength: 2
+        type: string
+      capacity:
+        maximum: 50
+        minimum: 1
+        type: integer
+      license_plate:
+        maxLength: 20
+        minLength: 3
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      price_per_day:
+        type: number
+      transmission:
+        enum:
+        - manual
+        - automatic
+        type: string
+      year:
+        maximum: 2100
+        minimum: 1900
+        type: integer
+    required:
+    - brand
+    - capacity
+    - license_plate
+    - name
+    - price_per_day
+    - transmission
+    - year
+    type: object
+  dto.CreateRentalRequest:
+    properties:
+      car_id:
+        type: string
+      end_date:
+        description: 'format: 2006-01-02'
+        type: string
+      renter_id:
+        type: string
+      start_date:
+        description: 'format: 2006-01-02'
+        type: string
+    required:
+    - car_id
+    - end_date
+    - renter_id
+    - start_date
+    type: object
+  dto.CreateRenterRequest:
+    properties:
+      address:
+        type: string
+      id_card_number:
+        maxLength: 30
+        minLength: 10
+        type: string
+      license_number:
+        maxLength: 30
+        minLength: 5
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      phone:
+        maxLength: 20
+        minLength: 10
+        type: string
+    required:
+    - address
+    - id_card_number
+    - license_number
+    - name
+    - phone
+    type: object
+  dto.ReturnCarRequest:
+    properties:
+      penalty_fee:
+        minimum: 0
+        type: number
+      return_condition:
+        maxLength: 255
+        type: string
+    required:
+    - return_condition
+    type: object
+  dto.UpdateCarRequest:
+    properties:
+      brand:
+        maxLength: 50
+        minLength: 2
+        type: string
+      capacity:
+        maximum: 50
+        minimum: 1
+        type: integer
+      license_plate:
+        maxLength: 20
+        minLength: 3
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      price_per_day:
+        type: number
+      status:
+        enum:
+        - available
+        - rented
+        - maintenance
+        type: string
+      transmission:
+        enum:
+        - manual
+        - automatic
+        type: string
+      year:
+        maximum: 2100
+        minimum: 1900
+        type: integer
+    type: object
+  dto.UpdateRentalRequest:
+    properties:
+      end_date:
+        description: 'format: 2006-01-02'
+        type: string
+      start_date:
+        description: 'format: 2006-01-02'
+        type: string
+      status:
+        enum:
+        - booked
+        - in-progress
+        - completed
+        - cancelled
+        type: string
+    type: object
+  dto.UpdateRenterRequest:
+    properties:
+      address:
+        type: string
+      id_card_number:
+        maxLength: 30
+        minLength: 10
+        type: string
+      license_number:
+        maxLength: 30
+        minLength: 5
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      phone:
+        maxLength: 20
+        minLength: 10
+        type: string
+    type: object
+host: localhost:3000
+info:
+  contact:
+    email: support@abccarrental.com
+    name: API Support
+  description: REST API for ABC Car Rental Company - Manages cars, renters, and rental
+    transactions
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Car Rental API
+  version: "1.0"
+paths:
+  /cars:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all cars with optional status filter
+      parameters:
+      - description: Filter by status (available, rented, maintenance)
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Get all cars
+      tags:
+      - Cars
+    post:
+      consumes:
+      - application/json
+      description: Add a new car to the system
+      parameters:
+      - description: Car data
+        in: body
+        name: car
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateCarRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Create a new car
+      tags:
+      - Cars
+  /cars/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove a car from the system
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Delete a car
+      tags:
+      - Cars
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific car by its ID
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Get car by ID
+      tags:
+      - Cars
+    put:
+      consumes:
+      - application/json
+      description: Update an existing car's information
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Car data
+        in: body
+        name: car
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateCarRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Update a car
+      tags:
+      - Cars
+  /cars/{id}/photo:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload a photo for a specific car
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Car photo
+        in: formData
+        name: photo
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Upload car photo
+      tags:
+      - Cars
+  /rentals:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all rental transactions with optional status filter
+      parameters:
+      - description: Filter by status (booked, in-progress, completed, cancelled)
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Get all rentals
+      tags:
+      - Rentals
+    post:
+      consumes:
+      - application/json
+      description: Book a car for rental
+      parameters:
+      - description: Rental data
+        in: body
+        name: rental
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateRentalRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Create a new rental
+      tags:
+      - Rentals
+  /rentals/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Cancel a booked rental
+      parameters:
+      - description: Rental ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Cancel a rental
+      tags:
+      - Rentals
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific rental transaction by its ID
+      parameters:
+      - description: Rental ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Get rental by ID
+      tags:
+      - Rentals
+    put:
+      consumes:
+      - application/json
+      description: Update an existing rental's information
+      parameters:
+      - description: Rental ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Rental data
+        in: body
+        name: rental
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateRentalRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Update a rental
+      tags:
+      - Rentals
+  /rentals/{id}/return:
+    post:
+      consumes:
+      - application/json
+      description: Process car return and calculate final payment
+      parameters:
+      - description: Rental ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Return data
+        in: body
+        name: return
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ReturnCarRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Return a rented car
+      tags:
+      - Rentals
+  /rentals/car/{car_id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all rentals for a specific car
+      parameters:
+      - description: Car ID
+        in: path
+        name: car_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Get rentals by car
+      tags:
+      - Rentals
+  /rentals/renter/{renter_id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all rentals for a specific renter
+      parameters:
+      - description: Renter ID
+        in: path
+        name: renter_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Get rentals by renter
+      tags:
+      - Rentals
+  /renters:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all renters
+      parameters:
+      - description: Search by name, ID card, or phone
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Get all renters
+      tags:
+      - Renters
+    post:
+      consumes:
+      - application/json
+      description: Add a new renter to the system
+      parameters:
+      - description: Renter data
+        in: body
+        name: renter
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateRenterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Create a new renter
+      tags:
+      - Renters
+  /renters/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove a renter from the system
+      parameters:
+      - description: Renter ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Delete a renter
+      tags:
+      - Renters
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific renter by their ID
+      parameters:
+      - description: Renter ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Get renter by ID
+      tags:
+      - Renters
+    put:
+      consumes:
+      - application/json
+      description: Update an existing renter's information
+      parameters:
+      - description: Renter ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Renter data
+        in: body
+        name: renter
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateRenterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Update a renter
+      tags:
+      - Renters
+  /renters/{id}/photo:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload an ID card photo for a specific renter
+      parameters:
+      - description: Renter ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: ID card photo
+        in: formData
+        name: photo
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.APIResponse'
+      summary: Upload renter ID card photo
+      tags:
+      - Renters
+schemes:
+- http
+- https
+swagger: "2.0"

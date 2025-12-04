@@ -1,0 +1,54 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Output of the go coverage tool
+*.out
+coverage.out
+coverage.html
+
+# Dependency directories
+vendor/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+__debug_bin*
+
+# Environment
+.env
+*.env.local
+*.env.*.local
+
+# Uploads (keep directory structure)
+uploads/*
+!uploads/.gitkeep
+!uploads/cars/.gitkeep
+!uploads/renters/.gitkeep
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Build output
+bin/
+tmp/
+
+# SSL/TLS certificates
+*.pem
+*.key
+*.crt
+
+# Swagger generated docs (optional, can be regenerated)
+# docs/
+
+# Log files
+*.log
